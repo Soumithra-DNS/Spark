@@ -153,7 +153,7 @@ export default function EditQuestion() {
 
             // convert typed strings to numbers (allow comma as decimal separator)
             const parseNum = (s?: string | null, fallback?: number | null) => {
-                if (s === undefined) return fallback ?? null;
+                if (!s) return fallback ?? null; // Check for null or undefined
                 const trimmed = s.trim();
                 if (trimmed === '') return null;
                 const normalized = trimmed.replace(',', '.');

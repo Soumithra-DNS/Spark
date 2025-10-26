@@ -23,6 +23,8 @@ type Question = {
   marks: number | null;
   neg_marks: number | null;
   image_url: string | null;
+  marks_str?: string | null;
+  neg_marks_str?: string | null;
 };
 
 export default function EditQuestion() {
@@ -101,12 +103,15 @@ export default function EditQuestion() {
 
     if (uploadError) throw uploadError;
 
-    const { data: publicUrlData, error: publicUrlError } = await supabase.storage
+    const publicUrlResult = supabase.storage
       .from('questions')
       .getPublicUrl(filePath);
-    if (publicUrlError) throw publicUrlError;
 
-    return publicUrlData.publicUrl;
+    if (!publicUrlResult || !publicUrlResult.data || !publicUrlResult.data.publicUrl) {
+      throw new Error('Failed to get public URL');
+    }
+
+    return publicUrlResult.data.publicUrl;
   };
 
   const saveQuestion = async (index: number) => {
@@ -114,6 +119,23 @@ export default function EditQuestion() {
 
     if (!q.question || q.options.includes('') || q.correct_index === null) {
       Alert.alert('Please fill all fields');
+      return;
+    }
+
+    const parseNum = (s?: string | null, fallback?: number | null) => {
+      if (s === undefined || s === null) return fallback ?? null;
+      const trimmed = s.trim();
+      if (trimmed === '') return null;
+      const normalized = trimmed.replace(',', '.');
+      const parsed = parseFloat(normalized);
+      return isNaN(parsed) ? null : parsed;
+    };
+
+    const marksVal = parseNum(q.marks_str, q.marks);
+    const negMarksVal = parseNum(q.neg_marks_str, q.neg_marks);
+
+    if (marksVal === null || negMarksVal === null) {
+      Alert.alert('Invalid Mark', 'Marks and Negative Marks must be valid numbers (e.g., 1 or 0.5).');
       return;
     }
 
@@ -133,8 +155,8 @@ export default function EditQuestion() {
             question: q.question,
             options: q.options,
             correct_index: q.correct_index,
-            marks: q.marks,
-            neg_marks: q.neg_marks,
+            marks: marksVal,
+            neg_marks: negMarksVal,
             image_url: imageUrl,
           })
           .select()
@@ -143,7 +165,11 @@ export default function EditQuestion() {
         if (error) throw error;
 
         const updated = [...questions];
-        updated[index] = data;
+        updated[index] = {
+          ...data,
+          marks_str: data.marks != null ? String(data.marks) : '',
+          neg_marks_str: data.neg_marks != null ? String(data.neg_marks) : '',
+        };
         setQuestions(updated);
         Alert.alert('Question added');
       } else {
@@ -153,14 +179,20 @@ export default function EditQuestion() {
             question: q.question,
             options: q.options,
             correct_index: q.correct_index,
-            marks: q.marks,
-            neg_marks: q.neg_marks,
+            marks: marksVal,
+            neg_marks: negMarksVal,
             image_url: imageUrl,
           })
           .eq('id', q.id);
 
         if (error) throw error;
-        Alert.alert('Updated');
+
+        const updated = [...questions];
+        updated[index].marks = marksVal;
+        updated[index].neg_marks = negMarksVal;
+        updated[index].marks_str = marksVal != null ? String(marksVal) : '';
+        updated[index].neg_marks_str = negMarksVal != null ? String(negMarksVal) : '';
+        setQuestions(updated);
       }
     } catch (err: any) {
       console.log('Save error:', err.message);
@@ -266,26 +298,26 @@ export default function EditQuestion() {
               <Text>Marks</Text>
               <TextInput
                 style={styles.marksInput}
-                value={q.marks !== null ? q.marks.toString() : ''}
+                value={q.marks_str ?? (q.marks !== null ? q.marks.toString() : '')}
                 onChangeText={(text) => {
                   const updated = [...questions];
-                  updated[idx].marks = parseFloat(text) || 0;
+                  updated[idx].marks_str = text;
                   setQuestions(updated);
                 }}
-                keyboardType="numeric"
+                keyboardType="decimal-pad"
               />
             </View>
             <View style={styles.markContainer}>
               <Text>Neg. Mark</Text>
               <TextInput
                 style={styles.marksInput}
-                value={q.neg_marks !== null ? q.neg_marks.toString() : ''}
+                value={q.neg_marks_str ?? (q.neg_marks !== null ? q.neg_marks.toString() : '')}
                 onChangeText={(text) => {
                   const updated = [...questions];
-                  updated[idx].neg_marks = parseFloat(text) || 0;
+                  updated[idx].neg_marks_str = text;
                   setQuestions(updated);
                 }}
-                keyboardType="numeric"
+                keyboardType="decimal-pad"
               />
             </View>
           </View>

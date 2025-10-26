@@ -9,6 +9,8 @@ interface Question {
     question: string;
     options: string[];
     correct_index: number;
+    marks: number;
+    neg_marks: number;
     question_set_id: string;
     question_image?: string;
 }
@@ -21,6 +23,9 @@ interface Results {
     correct: number;
     wrong: number;
     unanswered: number;
+    totalPositiveMarks: number;
+    totalNegativeMarks: number;
+    finalScore: number;
 }
 
 export default function ResultScreen() {
@@ -39,6 +44,9 @@ export default function ResultScreen() {
     const results: Results | null = resultsJson ? JSON.parse(resultsJson) : null;
     const totalQuestions: number = totalQuestionsString ? parseInt(totalQuestionsString, 10) : 0;
 
+    const totalPossibleMarks = questions.reduce((acc, q) => acc + (q.marks || 1), 0);
+
+
     const [fontsLoaded] = useFonts({
         'Fruktur': require('../assets/fonts/Fruktur.ttf'),
     });
@@ -49,7 +57,7 @@ export default function ResultScreen() {
                 if (!results || !totalQuestions) return;
 
                 const { correct, wrong } = results;
-                const score = correct; // You can adjust to marks if needed
+                const score = results.finalScore; 
 
                 const { error } = await supabase.from('exam_sessions').insert([
                     {
@@ -113,8 +121,8 @@ export default function ResultScreen() {
         );
     }
 
-    const percentageScore = ((results.correct / totalQuestions) * 100);
-    const scoreText = `${results.correct}/${totalQuestions}`;
+    const percentageScore = totalPossibleMarks > 0 ? (results.finalScore / totalPossibleMarks) * 100 : 0;
+    const scoreText = `${results.finalScore}/${totalPossibleMarks}`;
     // const performanceText =
     //     percentageScore >= 80 ? 'Excellent!' :
     //     percentageScore >= 60 ? 'Good Job!' :
@@ -359,7 +367,7 @@ const styles = StyleSheet.create({
         elevation: 6,
     },
     scoreText: {
-        fontSize: 32,
+        fontSize: 24,
         fontWeight: 'bold',
         color: '#ffffff',
     },
@@ -396,7 +404,7 @@ const styles = StyleSheet.create({
         borderColor: '#64748b',
     },
     statNumber: {
-        fontSize: 24,
+        fontSize: 18,
         fontWeight: 'bold',
         marginBottom: 4,
         color: '#1e293b',
@@ -414,7 +422,7 @@ const styles = StyleSheet.create({
         borderRadius: 8,
     },
     scoreTextFinal: {
-        fontSize: 16,
+        fontSize: 18,
         fontWeight: 'bold',
         color: '#ffffff',
     },

@@ -64,7 +64,7 @@ export default function LeaderboardScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>🏆 Exam Leaderboard</Text>
+      <Text style={styles.title}> Exam Leaderboard</Text>
       <Text style={styles.subtitle}>Session Code: {pin}</Text>
 
       {loading ? (

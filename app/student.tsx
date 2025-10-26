@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase';
 export default function EnterPinScreen() {
   const [pin, setPin] = useState('');
   const [name, setName] = useState('');
+  const [roll, setRoll] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
@@ -100,6 +101,15 @@ export default function EnterPinScreen() {
           placeholderTextColor="#888"
           value={name}
           onChangeText={setName}
+          editable={!isLoading}
+        />
+        <TextInput
+          style={styles.input}
+          placeholder="Enter Your Roll"
+          placeholderTextColor="#888"
+          value={roll}
+          onChangeText={setRoll}
+          keyboardType="numeric"
           editable={!isLoading}
         />
         <TextInput
