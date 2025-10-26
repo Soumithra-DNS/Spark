@@ -115,10 +115,10 @@ export default function ResultScreen() {
 
     const percentageScore = ((results.correct / totalQuestions) * 100);
     const scoreText = `${results.correct}/${totalQuestions}`;
-    const performanceText =
-        percentageScore >= 80 ? 'Excellent!' :
-        percentageScore >= 60 ? 'Good Job!' :
-        percentageScore >= 40 ? 'Keep Practicing' : 'Needs Improvement';
+    // const performanceText =
+    //     percentageScore >= 80 ? 'Excellent!' :
+    //     percentageScore >= 60 ? 'Good Job!' :
+    //     percentageScore >= 40 ? 'Keep Practicing' : 'Needs Improvement';
 
     return (
         <View style={styles.container}>
@@ -140,7 +140,7 @@ export default function ResultScreen() {
                         <Text style={styles.scoreText}>
                             {percentageScore.toFixed(1)}%
                         </Text>
-                        <Text style={styles.scoreLabel}>{performanceText}</Text>
+                        {/* <Text style={styles.scoreLabel}>{performanceText}</Text> */}
                     </View>
 
                     <View style={styles.statsContainer}>
@@ -351,8 +351,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginBottom: 24,
         borderWidth: 4,
-        borderColor: '#1d4ed8',
-        shadowColor: '#3b82f6',
+        borderColor: '#0040f2ff',
+        shadowColor: '#4575c2ff',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.3,
         shadowRadius: 8,
@@ -378,10 +378,10 @@ const styles = StyleSheet.create({
     },
     statItem: {
         alignItems: 'center',
-        padding: 16,
+        padding: 9,
         borderRadius: 12,
         minWidth: 80,
-        borderWidth: 1,
+        borderWidth: 2,
     },
     correctStat: {
         backgroundColor: '#f0fdf4',

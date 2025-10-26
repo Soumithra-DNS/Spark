@@ -24,6 +24,8 @@ type Question = {
     neg_marks: number | null;
     image_url: string | null;
     image_uri_temp?: string | null; // For newly selected local image
+    marks_str?: string;      // string input while typing
+    neg_marks_str?: string;  // string input while typing
 };
 
 export default function EditQuestion() {
@@ -43,10 +45,12 @@ export default function EditQuestion() {
             Alert.alert('Error fetching questions');
             console.log('Fetch error:', error);
         } else if (data) {
-            // Initialize with an empty temporary image field
+            // Initialize with an empty temporary image field and string mark fields
             const questionsWithTemp = data.map(q => ({
                 ...q,
                 image_uri_temp: null,
+                marks_str: q.marks != null ? String(q.marks) : '',
+                neg_marks_str: q.neg_marks != null ? String(q.neg_marks) : '',
             }));
             setQuestions(questionsWithTemp);
         }
@@ -89,6 +93,8 @@ export default function EditQuestion() {
             neg_marks: 0,
             image_url: null,
             image_uri_temp: null,
+            marks_str: '1',
+            neg_marks_str: '0',
         };
         setQuestions([...questions, newQuestion]);
     };
@@ -145,6 +151,19 @@ export default function EditQuestion() {
                 imageUrl = await uploadImage(q.image_uri_temp);
             }
 
+            // convert typed strings to numbers (allow comma as decimal separator)
+            const parseNum = (s?: string | null, fallback?: number | null) => {
+                if (s === undefined) return fallback ?? null;
+                const trimmed = s.trim();
+                if (trimmed === '') return null;
+                const normalized = trimmed.replace(',', '.');
+                const parsed = parseFloat(normalized);
+                return isNaN(parsed) ? null : parsed;
+            };
+
+            const marksVal = parseNum(q.marks_str, q.marks);
+            const negMarksVal = parseNum(q.neg_marks_str, q.neg_marks);
+
             if (q.id.startsWith('temp-')) {
                 // INSERT new question
                 const { data, error } = await supabase
@@ -154,8 +173,8 @@ export default function EditQuestion() {
                         question: q.question,
                         options: q.options,
                         correct_index: q.correct_index,
-                        marks: q.marks,
-                        neg_marks: q.neg_marks,
+                        marks: marksVal,
+                        neg_marks: negMarksVal,
                         image_url: imageUrl,
                     })
                     .select()
@@ -168,6 +187,8 @@ export default function EditQuestion() {
                 updated[index] = {
                     ...data,
                     image_uri_temp: null, // Clear the temporary URI
+                    marks_str: data.marks != null ? String(data.marks) : '',
+                    neg_marks_str: data.neg_marks != null ? String(data.neg_marks) : '',
                 };
                 setQuestions(updated);
                 Alert.alert('Success', 'Question added successfully!');
@@ -179,8 +200,8 @@ export default function EditQuestion() {
                         question: q.question,
                         options: q.options,
                         correct_index: q.correct_index,
-                        marks: q.marks,
-                        neg_marks: q.neg_marks,
+                        marks: marksVal,
+                        neg_marks: negMarksVal,
                         image_url: imageUrl,
                     })
                     .eq('id', q.id);
@@ -191,6 +212,10 @@ export default function EditQuestion() {
                 const updated = [...questions];
                 updated[index].image_url = imageUrl;
                 updated[index].image_uri_temp = null;
+                updated[index].marks = marksVal;
+                updated[index].neg_marks = negMarksVal;
+                updated[index].marks_str = marksVal != null ? String(marksVal) : '';
+                updated[index].neg_marks_str = negMarksVal != null ? String(negMarksVal) : '';
                 setQuestions(updated);
                 Alert.alert('Success', 'Question updated successfully!');
             }
@@ -290,28 +315,26 @@ export default function EditQuestion() {
                             <Text>Marks</Text>
                             <TextInput
                                 style={styles.marksInput}
-                                value={q.marks !== null ? q.marks.toString() : ''}
+                                value={q.marks_str ?? (q.marks !== null ? q.marks.toString() : '')}
                                 onChangeText={(text) => {
                                     const updated = [...questions];
-                                    // Use parseFloat for marks
-                                    updated[idx].marks = parseFloat(text) || 0;
+                                    updated[idx].marks_str = text;
                                     setQuestions(updated);
                                 }}
-                                keyboardType="numeric"
+                                keyboardType="decimal-pad"
                             />
                         </View>
                         <View style={styles.markContainer}>
                             <Text>Neg. Mark</Text>
                             <TextInput
                                 style={styles.marksInput}
-                                value={q.neg_marks !== null ? q.neg_marks.toString() : ''}
+                                value={q.neg_marks_str ?? (q.neg_marks !== null ? q.neg_marks.toString() : '')}
                                 onChangeText={(text) => {
                                     const updated = [...questions];
-                                    // Use parseFloat for negative marks
-                                    updated[idx].neg_marks = parseFloat(text) || 0;
+                                    updated[idx].neg_marks_str = text;
                                     setQuestions(updated);
                                 }}
-                                keyboardType="numeric"
+                                keyboardType="decimal-pad"
                             />
                         </View>
                     </View>
