@@ -1,20 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { supabase } from '../lib/supabase';
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#A8FBD3',
     padding: 16,
   },
   centerContent: {
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   refreshButton: {
-    backgroundColor: '#7AC6D2',
+    backgroundColor: '#4FB7B3',
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 6,
@@ -88,10 +88,18 @@ export default function HistoryPage() {
       if (isRefreshing) setRefreshing(true);
       else setLoading(true);
 
-      // STEP 1: Fetch sessions
+      // ✅ Get currently logged-in user
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) {
+        Alert.alert('Error', 'You must be logged in to view your history.');
+        return;
+      }
+
+      // ✅ Fetch only sessions created by this user
       const { data: sessions, error: sessionError } = await supabase
         .from('live_sessions')
         .select('code, start_time, question_set_id')
+        .eq('user_id', user.id) // 🔥 only show sessions by this user
         .order('start_time', { ascending: false })
         .limit(50);
 
@@ -102,18 +110,19 @@ export default function HistoryPage() {
         return;
       }
 
-      // Collect unique question_set_ids
+      // ✅ Collect unique question_set_ids
       const questionSetIds = [
         ...new Set(sessions.map((s) => s.question_set_id).filter(Boolean)),
       ];
 
-      // STEP 2: Fetch corresponding question set details
       let questionSetMap: Record<number, { subject: string; topic: string }> = {};
       if (questionSetIds.length > 0) {
+        // ✅ Fetch only question sets created by this same user
         const { data: questionSets, error: qsError } = await supabase
           .from('question_sets')
-          .select('id, subject, topic')
-          .in('id', questionSetIds);
+          .select('id, subject, topic, user_id')
+          .in('id', questionSetIds)
+          .eq('user_id', user.id);
 
         if (qsError) throw qsError;
 
@@ -122,7 +131,7 @@ export default function HistoryPage() {
         });
       }
 
-      // STEP 3: Merge data
+      // ✅ Merge session data with question set info
       const mergedData = sessions.map((session) => ({
         code: session.code,
         start_time: session.start_time,
@@ -141,8 +150,8 @@ export default function HistoryPage() {
     } catch (error: any) {
       console.error('Error fetching history:', error.message);
       Alert.alert(
-        'Connection Error',
-        'Unable to fetch session history. Please check your internet connection or try again later.'
+        'Error',
+        'Unable to fetch your session history. Please try again later.'
       );
     } finally {
       setLoading(false);
@@ -177,7 +186,7 @@ export default function HistoryPage() {
     return (
       <View style={[styles.container, styles.centerContent]}>
         <ActivityIndicator size="large" color="#7AC6D2" />
-        <Text style={styles.loadingText}>Loading session history...</Text>
+        <Text style={styles.loadingText}>Loading your session history...</Text>
       </View>
     );
   }
@@ -192,7 +201,7 @@ export default function HistoryPage() {
 
       {historyData.length === 0 && !loading ? (
         <View style={[styles.centerContent, { flex: 1 }]}>
-          <Text style={styles.noHistoryText}>No session history found.</Text>
+          <Text style={styles.noHistoryText}>No sessions found for your account.</Text>
         </View>
       ) : (
         <ScrollView

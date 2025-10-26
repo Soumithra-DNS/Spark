@@ -119,7 +119,7 @@ export default function ViewQuestionSets() {
 
       {loading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="white" />
+          <ActivityIndicator size="large" color="#4FB7B3" />
         </View>
       ) : questionSets.length === 0 ? (
         <Text style={styles.noSetsText}>No question sets found.</Text>
@@ -138,14 +138,14 @@ export default function ViewQuestionSets() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FF4136',
+    backgroundColor: '#A8FBD3',
     paddingTop: 60,
     paddingHorizontal: 20,
   },
   heading: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: 'white',
+    color: 'black',
     marginBottom: 20,
     textAlign: 'center',
   },
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   noSetsText: {
-    color: 'white',
+    color: 'black',
     textAlign: 'center',
     marginTop: 50,
     fontSize: 16,

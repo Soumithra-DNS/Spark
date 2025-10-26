@@ -17,12 +17,9 @@ export default function ControlPanelScreen() {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        // No user - redirect to login
         router.replace('/entry');
         return;
       }
-
-      // Prefer common metadata fields, support multiple shapes
       const meta = (user.user_metadata ?? (user as any).raw_user_meta_data) as any;
       const fullName =
         meta?.full_name || meta?.fullName || meta?.name ||
@@ -40,7 +37,6 @@ export default function ControlPanelScreen() {
 
   useEffect(() => {
     loadUserProfile();
-    // subscribe to auth changes so UI updates when user logs out elsewhere
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') {
         router.replace('/entry');
@@ -50,7 +46,6 @@ export default function ControlPanelScreen() {
     });
 
     return () => {
-      // unsubscribe if possible
       try {
         (listener as any)?.subscription?.unsubscribe?.();
       } catch {}
@@ -58,7 +53,6 @@ export default function ControlPanelScreen() {
   }, []);
 
   const openProfile = () => {
-    // refresh profile when opening
     loadUserProfile();
     setIsProfileVisible(true);
     Animated.timing(slideAnim, {
@@ -91,11 +85,8 @@ export default function ControlPanelScreen() {
       Alert.alert('Logout error', err?.message || String(err));
     }
   };
-  
-  // নতুন হিস্টরি পেজে নেভিগেট করার ফাংশন
   const handleHistory = () => {
     closeProfile();
-    // '/history' হলো আপনার নতুন হিস্টরি পেজের রুট, এটি আপনার প্রয়োজন অনুযায়ী পরিবর্তন করতে পারেন
     router.push('/history'); 
   };
 
@@ -160,7 +151,6 @@ export default function ControlPanelScreen() {
             
             <View style={styles.profileIcon}>
               <Text style={styles.profileIconText}>
-                {/* Use the first letter of the name or 'T' */}
                 {userProfile?.name?.charAt(0) || 'T'}
               </Text>
             </View>
@@ -173,7 +163,6 @@ export default function ControlPanelScreen() {
               {userProfile?.email || 'teacher@example.com'}
             </Text>
 
-            {/* **নতুন হিস্টরি বাটনটি যোগ করা হলো** */}
             <TouchableOpacity 
               style={[styles.logoutButton, { backgroundColor: '#007BFF', marginBottom: 15 }]} 
               onPress={handleHistory}
@@ -181,22 +170,12 @@ export default function ControlPanelScreen() {
               <Text style={styles.logoutButtonText}>History</Text>
             </TouchableOpacity>
 
-            {/* লগআউট বাটন */}
             <TouchableOpacity 
               style={styles.logoutButton} 
               onPress={handleLogout}
             >
               <Text style={styles.logoutButtonText}>Log Out</Text>
             </TouchableOpacity>
-            
-            {/* পুরানো অতিরিক্ত লগআউট বাটনটি সরিয়ে দেওয়া হলো, যাতে শুধুমাত্র একটি লগআউট বাটন থাকে */}
-            {/* <TouchableOpacity 
-              style={styles.logoutButton} 
-              onPress={handleLogout}
-            >
-              <Text style={styles.logoutButtonText}>Log Out</Text>
-            </TouchableOpacity>
-            */}
           </View>
         </Animated.View>
       </Modal>
@@ -213,12 +192,13 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   heading: {
-    fontSize: 48,
-    // fontFamily: 'Fruktur', // Ensure this font is loaded or remove this line
-    fontWeight: 'bold',
-    color: '#000000',
-    marginBottom: 40,
-  },
+  fontSize: 48,
+  fontFamily: 'Fruktur', // make sure this font is loaded
+  fontWeight: 'bold',
+  color: '#000000',
+  marginBottom: 40,
+  textAlign: 'center', // centers text horizontally
+},
   hamburger: {
     position: 'absolute',
     top: 48,
@@ -286,14 +266,14 @@ const styles = StyleSheet.create({
   profileTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#000000',
   },
   closeButton: {
     padding: 8,
   },
   closeButtonText: {
     fontSize: 30,
-    color: '#666',
+    color: '#000000',
     fontWeight: 'bold',
   },
   profileContent: {
@@ -306,7 +286,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 90,
-    backgroundColor: '#FF4136',
+    backgroundColor: '#4FB7B3',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 10,
@@ -319,13 +299,13 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#000',
     marginBottom: 10,
     textAlign: 'center',
   },
   userEmail: {
     fontSize: 16,
-    color: '#666',
+    color: '#000',
     marginBottom: 40,
     textAlign: 'center',
   },

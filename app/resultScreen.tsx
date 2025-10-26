@@ -1,22 +1,20 @@
-// resultScreen.tsx
-
 import { useFonts } from 'expo-font';
 import { useLocalSearchParams } from 'expo-router';
-import React from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { supabase } from '../lib/supabase';
 
-// Corrected Question interface to match PostgreSQL schema's logic
 interface Question {
     id: string | number;
     question: string;
     options: string[];
-    correct_index: number; 
+    correct_index: number;
     question_set_id: string;
-    question_image?: string; // Added for image support
+    question_image?: string;
 }
 
 interface Answers {
-    [questionId: string]: string; 
+    [questionId: string]: string;
 }
 
 interface Results {
@@ -26,34 +24,70 @@ interface Results {
 }
 
 export default function ResultScreen() {
-    const { questions: questionsJson, userAnswers: userAnswersJson, results: resultsJson, totalQuestions: totalQuestionsString, studentName } = useLocalSearchParams<{
-        questions: string;
-        userAnswers: string;
-        results: string;
-        totalQuestions: string;
-        studentName?: string;
-    }>();
+    const { questions: questionsJson, userAnswers: userAnswersJson, results: resultsJson, totalQuestions: totalQuestionsString, studentName, pin } =
+        useLocalSearchParams<{
+            questions: string;
+            userAnswers: string;
+            results: string;
+            totalQuestions: string;
+            studentName?: string;
+            pin?: string;
+        }>();
 
-    // Parse the JSON data passed via navigation
     const questions: Question[] = questionsJson ? JSON.parse(questionsJson) : [];
     const userAnswers: Answers = userAnswersJson ? JSON.parse(userAnswersJson) : {};
     const results: Results | null = resultsJson ? JSON.parse(resultsJson) : null;
     const totalQuestions: number = totalQuestionsString ? parseInt(totalQuestionsString, 10) : 0;
 
-    // Load custom font
     const [fontsLoaded] = useFonts({
         'Fruktur': require('../assets/fonts/Fruktur.ttf'),
     });
 
-    // Utility function to get the correct answer string from the index
+    useEffect(() => {
+        const uploadExamSession = async () => {
+            try {
+                if (!results || !totalQuestions) return;
+
+                const { correct, wrong } = results;
+                const score = correct; // You can adjust to marks if needed
+
+                const { error } = await supabase.from('exam_sessions').insert([
+                    {
+                        student_id: null,
+                        student_name: studentName || 'Unknown Student',
+                        score: score,
+                        total_questions: totalQuestions,
+                        correct_answers: correct,
+                        wrong_answers: wrong,
+                        completed: true,
+                        submitted_at: new Date().toISOString(),
+                        pin: pin ? Number(pin) : null,
+                    },
+                ]);
+
+                if (error) {
+                    console.error('Error uploading exam session:', error.message);
+                    Alert.alert('Upload Failed', 'Could not upload your exam result.');
+                } else {
+                    console.log('✅ Exam session uploaded successfully');
+                }
+            } catch (err) {
+                console.error('Unexpected error:', err);
+            }
+        };
+
+        uploadExamSession();
+    }, [results]);
+
+    // ---- UI Below ---- //
+
     const getCorrectAnswer = (question: Question): string | undefined => {
         if (question.correct_index >= 0 && question.correct_index < question.options.length) {
             return question.options[question.correct_index];
         }
         return undefined;
-    }
+    };
 
-    // Function to check if string is a valid URL
     const isValidUrl = (url: string): boolean => {
         try {
             new URL(url);
@@ -61,7 +95,7 @@ export default function ResultScreen() {
         } catch {
             return false;
         }
-    }
+    };
 
     if (!fontsLoaded) {
         return (
@@ -81,11 +115,10 @@ export default function ResultScreen() {
 
     const percentageScore = ((results.correct / totalQuestions) * 100);
     const scoreText = `${results.correct}/${totalQuestions}`;
-    
-    // Determine performance text
-    const performanceText = percentageScore >= 80 ? 'Excellent!' : 
-                           percentageScore >= 60 ? 'Good Job!' : 
-                           percentageScore >= 40 ? 'Keep Practicing' : 'Needs Improvement';
+    const performanceText =
+        percentageScore >= 80 ? 'Excellent!' :
+        percentageScore >= 60 ? 'Good Job!' :
+        percentageScore >= 40 ? 'Keep Practicing' : 'Needs Improvement';
 
     return (
         <View style={styles.container}>

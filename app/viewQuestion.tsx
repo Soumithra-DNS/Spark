@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 20,
     paddingTop: 60,
-    backgroundColor: '#FF4136',
+    backgroundColor: '#A8FBD3',
   },
   heading: {
     fontSize: 22,
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   questionText: {
-    fontSize: 14,
+    fontSize: 20,
     fontWeight: 'bold',
     marginBottom: 4,
   },

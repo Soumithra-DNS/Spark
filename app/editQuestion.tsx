@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
     paddingBottom: 50,
     paddingHorizontal: 20,
     paddingTop: 60,
-    backgroundColor: '#FF4136',
+    backgroundColor: '#A8FBD3',
   },
   heading: {
     fontSize: 22,
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   input: {
-    backgroundColor: '#ffd5e5',
+    backgroundColor: '#DDF4E7',
     borderRadius: 10,
     paddingHorizontal: 10,
     height: 45,

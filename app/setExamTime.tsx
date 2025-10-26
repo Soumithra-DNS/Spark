@@ -96,6 +96,11 @@ export default function SetExamTime() {
       // Optionally fetch subject/topic from the question set to store on the live session
       let subject: string | null = null;
       let topic: string | null = null;
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError || !user) {
+          Alert.alert('Error', 'You must be logged in to view your history.');
+          return;
+        }
       try {
         const { data: qsData, error: qsError } = await supabase
           .from('question_sets')
@@ -120,6 +125,7 @@ export default function SetExamTime() {
             duration_minutes: durationMinutesTotal,
             start_time: startDate.toISOString(),
             created_at: new Date().toISOString(),
+            user_id: user.id,
           },
         ])
         .select();
@@ -335,7 +341,7 @@ export default function SetExamTime() {
 const styles = StyleSheet.create({
   container: { 
     flex: 1, 
-    backgroundColor: '#FF4136' 
+    backgroundColor: '#A8FBD3' 
   },
   innerContainer: { 
     flex: 1, 
@@ -352,7 +358,7 @@ const styles = StyleSheet.create({
   heading: { 
     fontSize: 32, 
     fontWeight: '800', 
-    color: 'white', 
+    color: 'black', 
     marginBottom: 8, 
     textAlign: 'center' 
   },
@@ -538,7 +544,7 @@ const styles = StyleSheet.create({
     opacity: 0.7 
   },
   setButtonText: { 
-    color: '#FF4136', 
+    color: '#4FB7B3', 
     fontWeight: '800', 
     fontSize: 18, 
     letterSpacing: 0.5 

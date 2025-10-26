@@ -48,31 +48,75 @@ export default function ViewQuestionSets() {
   };
 
   const handlePress = async (set: QuestionSet) => {
-	try {
-		const { data: questions, error } = await supabase
-		.from('questions')
-		.select('*')
-		.eq('question_set_id', set.id);
+    try {
+        const { data: questions, error } = await supabase
+        .from('questions')
+        .select('*')
+        .eq('question_set_id', set.id);
 
-		if (error) throw error;
+        if (error) throw error;
 
-		if (!questions.length) {
-		Alert.alert('No Questions', 'This set has no questions yet.');
-		} else {
-			router.push({
-				pathname: '/viewQuestion',
-				params: {
-					subject: set.subject,
-					topic: set.topic,
-					question_set_id: set.id.toString(),
-				},
-			});
-		}
-	} catch (err: any) {
-		console.error('Fetch error:', err.message);
-		Alert.alert('Error', 'Failed to fetch questions.');
-	}
-	};
+        if (!questions.length) {
+        Alert.alert('No Questions', 'This set has no questions yet.');
+        } else {
+            router.push({
+                pathname: '/viewQuestion',
+                params: {
+                    subject: set.subject,
+                    topic: set.topic,
+                    question_set_id: set.id.toString(),
+                },
+            });
+        }
+    } catch (err: any) {
+        console.error('Fetch error:', err.message);
+        Alert.alert('Error', 'Failed to fetch questions.');
+    }
+    };
+
+  // NEW: delete handler - confirms then deletes questions and the set
+  const handleDelete = (set: QuestionSet) => {
+    Alert.alert(
+      'Delete question set',
+      'Are you sure you want to delete this question set and all its questions? This action cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            setLoading(true);
+            try {
+              // delete questions belonging to the set
+              const { error: qError } = await supabase
+                .from('questions')
+                .delete()
+                .eq('question_set_id', set.id);
+
+              if (qError) throw qError;
+
+              // delete the question set itself
+              const { error: sError } = await supabase
+                .from('question_sets')
+                .delete()
+                .eq('id', set.id);
+
+              if (sError) throw sError;
+
+              // update local state
+              setQuestionSets(prev => prev.filter(item => item.id !== set.id));
+            } catch (err: any) {
+              console.error('Delete error:', err?.message ?? err);
+              Alert.alert('Error', 'Failed to delete the question set.');
+            } finally {
+              setLoading(false);
+            }
+          },
+        },
+      ],
+      { cancelable: true }
+    );
+  };
 
   const renderItem = ({ item }: { item: QuestionSet }) => (
   <View style={styles.card}>
@@ -82,16 +126,23 @@ export default function ViewQuestionSets() {
         <Text style={styles.subtitle}>{item.topic}</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => router.push({
-        pathname: '/editQuestion',
-        params: {
-          question_set_id: item.id,
-          subject: item.subject,
-          topic: item.topic,
-        },
-      })}>
-        <Feather name="edit" size={20} color="#000000" />
-      </TouchableOpacity>
+      {/* Right-side icons: delete (left) then edit (right) */}
+      <View style={styles.iconRow}>
+        <TouchableOpacity onPress={() => handleDelete(item)} style={styles.iconTouchable}>
+          <Feather name="trash" size={20} color="#cc0000" />
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => router.push({
+          pathname: '/editQuestion',
+          params: {
+            question_set_id: item.id,
+            subject: item.subject,
+            topic: item.topic,
+          },
+        })} style={styles.iconTouchable}>
+          <Feather name="edit" size={20} color="#000000" />
+        </TouchableOpacity>
+      </View>
     </View>
 
     <Text style={styles.date}>{new Date(item.created_at).toLocaleString()}</Text>
@@ -104,9 +155,9 @@ export default function ViewQuestionSets() {
       <Text style={styles.heading}>Your Question Sets</Text>
 
       {loading ? (
-        <ActivityIndicator size="large" color="white" />
+        <ActivityIndicator size="large" color="#4FB7B3" />
       ) : questionSets.length === 0 ? (
-        <Text style={{ color: 'white', textAlign: 'center', marginTop: 20 }}>No question sets found.</Text>
+        <Text style={{ color: 'black', textAlign: 'center', marginTop: 20 }}>No question sets found.</Text>
       ) : (
         <FlatList
           data={questionSets}
@@ -121,14 +172,14 @@ export default function ViewQuestionSets() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FF4136',
+    backgroundColor: '#A8FBD3',
     paddingTop: 60,
     paddingHorizontal: 20,
   },
   heading: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: 'white',
+    color: 'black',
     marginBottom: 20,
     textAlign: 'center',
   },
@@ -168,5 +219,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  iconRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  iconTouchable: {
+    padding: 8,
+    borderRadius: 4,
+    marginLeft: 10,
   },
 });

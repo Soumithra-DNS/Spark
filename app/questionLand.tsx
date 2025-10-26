@@ -91,7 +91,7 @@ export default function CreateQuizScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FF4136',
+    backgroundColor: '#A8FBD3',
     padding: 24,
     justifyContent: 'center',
   },

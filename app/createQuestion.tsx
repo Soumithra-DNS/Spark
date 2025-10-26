@@ -1,6 +1,3 @@
-import { Feather } from '@expo/vector-icons';
-import { decode } from 'base64-arraybuffer';
-import * as FileSystem from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -231,7 +228,7 @@ export default function EditQuestion() {
 
     return (
         <ScrollView contentContainerStyle={styles.scrollContent}>
-            <Text style={styles.heading}>Edit Questions</Text>
+            <Text style={styles.heading}>Create Questions</Text>
             <Text style={styles.subheading}>
                 {subject} - {topic}
             </Text>
@@ -344,19 +341,19 @@ const styles = StyleSheet.create({
         paddingBottom: 50,
         paddingHorizontal: 20,
         paddingTop: 60,
-        backgroundColor: '#FF4136',
+        backgroundColor: '#A8FBD3',
     },
     heading: {
         fontSize: 22,
         fontWeight: 'bold',
         textAlign: 'center',
-        color: 'white',
+        color: 'black',
     },
     subheading: {
         fontSize: 16,
         textAlign: 'center',
         marginBottom: 20,
-        color: 'white',
+        color: 'black',
     },
     card: {
         marginBottom: 40,
@@ -370,7 +367,7 @@ const styles = StyleSheet.create({
         color: 'black', // Assuming card is white on red background, but setting explicit black for clarity
     },
     input: {
-        backgroundColor: '#ffd5e5',
+        backgroundColor: '#DDF4E7',
         borderRadius: 10,
         paddingHorizontal: 10,
         height: 45,
